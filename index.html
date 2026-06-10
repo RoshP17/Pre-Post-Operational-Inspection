@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre/Post Operational Inspection — Seviroli / Fresia Foods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --bg: #0D1523;
+  --bg-card: #132031;
+  --bg-card2: #0F1C2E;
+  --bg-input: #0A1220;
+  --border: rgba(255,255,255,0.07);
+  --border-strong: rgba(255,255,255,0.14);
+  --accent: #4E8BFF;
+  --accent-dim: rgba(78,139,255,0.15);
+  --green: #00D97E;
+  --green-dim: rgba(0,217,126,0.15);
+  --amber: #FFB800;
+  --amber-dim: rgba(255,184,0,0.15);
+  --red: #FF4747;
+  --red-dim: rgba(255,71,71,0.15);
+  --text: #E8EFFE;
+  --text-muted: #7A8DAA;
+  --text-dim: #4A5F7A;
+  --radius: 12px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+  --shadow: 0 4px 12px rgba(0,0,0,.4);
+  --shadow-sm: 0 2px 6px rgba(0,0,0,.3);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ═══════════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+input, select, textarea {
+  font-family: var(--font);
+  font-size: 12px;
+  background: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding: 5px 8px;
+  outline: none;
+  transition: border-color 0.15s ease;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--text-dim); }
+select option { background: #132031; }
+
+/* ═══════════════════════════════════════════════
+   TOP NAV
+═══════════════════════════════════════════════ */
+#topnav {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.5);
+}
+#topnav .brand {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+}
+#topnav .brand-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+#topnav .brand-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  letter-spacing: 0.5px;
+}
+#topnav .line-select-wrap {
+  flex: 1;
+  max-width: 320px;
+}
+#topnav .line-select-wrap select {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+#topnav .nav-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.btn {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+}
+.btn-ghost:hover { background: var(--border); color: var(--text); }
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-accent:hover { background: #6A9FFF; }
+.btn-success {
+  background: var(--green);
+  color: #0A1810;
+}
+.btn-success:hover { background: #00F090; }
+.btn-danger {
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid rgba(255,71,71,0.3);
+}
+.btn-danger:hover { background: rgba(255,71,71,0.25); }
+
+/* ═══════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════ */
+#app {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 20px 80px;
+}
+
+/* ═══════════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════════ */
+#empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+#empty-state svg { opacity: 0.3; }
+#empty-state h2 { font-size: 20px; color: var(--text); font-weight: 700; }
+#empty-state p { font-size: 13px; max-width: 320px; }
+
+/* ═══════════════════════════════════════════════
+   FORM CONTENT
+═══════════════════════════════════════════════ */
+#form-content { display: none; }
+#form-content.active { display: block; }
+
+/* ═══════════════════════════════════════════════
+   SECTION HEADER
+═══════════════════════════════════════════════ */
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  margin-top: 24px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════════
+   FORM HEADER CARD
+═══════════════════════════════════════════════ */
+#form-header-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  box-shadow: var(--shadow-sm);
+  margin-top: 8px;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+.field-group label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.field-group.mono input {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Notice */
+.notice-bar {
+  background: rgba(255,184,0,0.08);
+  border: 1px solid rgba(255,184,0,0.25);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 11px;
+  color: var(--amber);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.notice-bar svg { flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════
+   PERIOD HEADERS
+═══════════════════════════════════════════════ */
+.period-grid {
+  display: grid;
+  grid-template-columns: 240px repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 24px;
+}
+.period-header-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  position: relative;
+}
+.period-header-card.col-label {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 16px;
+}
+.period-header-card .period-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.period-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+.period-badge.p1 { background: rgba(78,139,255,0.2); color: #6AA0FF; }
+.period-badge.p2 { background: rgba(0,217,126,0.15); color: #00C870; }
+.period-badge.p3 { background: rgba(255,184,0,0.15); color: #FFB800; }
+.period-badge.p4 { background: rgba(160,120,255,0.15); color: #A878FF; }
+.period-fields { display: flex; flex-direction: column; gap: 6px; }
+.period-fields .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.period-fields .field-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.period-fields .field-mini label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.period-fields .field-mini input {
+  font-size: 11px;
+  padding: 4px 6px;
+}
+.nc-count {
+  display: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--red-dim);
+  color: var(--red);
+  padding: 1px 5px;
+  border-radius: 8px;
+  margin-left: 6px;
+}
+.nc-count.visible { display: inline; }
+
+/* ═══════════════════════════════════════════════
+   EQUIPMENT TABLE
+═══════════════════════════════════════════════ */
+.equip-table-wrap {
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.equip-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.equip-table thead tr {
+  background: var(--bg-card2);
+  border-bottom: 1px solid var(--border-strong);
+}
+.equip-table thead th {
+  padding: 8px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+}
+.equip-table thead th:first-child { text-align: left; }
+.equip-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.equip-table tbody tr:last-child { border-bottom: none; }
+.equip-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.equip-table tbody tr.section-sep {
+  background: var(--accent-dim);
+  border-bottom: 1px solid rgba(78,139,255,0.25);
+  border-top: 1px solid rgba(78,139,255,0.25);
+}
+.equip-table tbody td {
+  padding: 6px 10px;
+  vertical-align: middle;
+}
+.equip-table tbody td:first-child {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  min-width: 240px;
+  max-width: 240px;
+  padding-left: 14px;
+}
+.equip-table tbody tr.section-sep td {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-align: center;
+  padding: 5px 12px;
+}
+.equip-table tbody tr.section-sep td:first-child { text-align: left; }
+.equip-table tbody td.status-cell {
+  text-align: center;
+  min-width: 160px;
+}
+
+/* Status button group */
+.status-group {
+  display: inline-flex;
+  gap: 3px;
+  justify-content: center;
+}
+.status-btn {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.status-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text-muted); }
+.status-btn.acc.active {
+  background: var(--green-dim);
+  border-color: var(--green);
+  color: var(--green);
+}
+.status-btn.no.active {
+  background: var(--amber-dim);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.status-btn.nc.active {
+  background: var(--red-dim);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ═══════════════════════════════════════════════
+   LOOSE TOOLS ROW
+═══════════════════════════════════════════════ */
+.tools-statement-row td {
+  background: rgba(255,184,0,0.05) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: var(--amber) !important;
+  font-style: italic;
+  text-align: left !important;
+  padding: 8px 14px !important;
+}
+
+/* ═══════════════════════════════════════════════
+   SCALE SECTION
+═══════════════════════════════════════════════ */
+.scale-section {
+  margin-top: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.scale-section-header {
+  background: var(--bg-card2);
+  padding: 8px 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.scale-grid {
+  display: grid;
+  grid-template-columns: 240px repeat(4, 1fr);
+  gap: 0;
+}
+.scale-row-label {
+  background: var(--bg-card2);
+  border-right: 1px solid var(--border);
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+}
+.scale-row-label.ref-weight {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+.scale-cell {
+  border-right: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+}
+.scale-cell:last-child { border-right: none; }
+.scale-cell input {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.scale-ref-value {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  width: 100%;
+  text-align: center;
+}
+
+/* ═══════════════════════════════════════════════
+   SAFETY SECTION
+═══════════════════════════════════════════════ */
+.safety-section {
+  margin-top: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.safety-section-header {
+  background: var(--bg-card2);
+  padding: 8px 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.safety-grid {
+  display: grid;
+  grid-template-columns: 240px repeat(4, 1fr);
+  gap: 0;
+}
+.safety-row-label {
+  background: var(--bg-card2);
+  border-right: 1px solid var(--border);
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+}
+.safety-cell {
+  border-right: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.safety-cell:last-child { border-right: none; }
+.yn-group {
+  display: inline-flex;
+  gap: 3px;
+}
+.yn-btn {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.yn-btn.yes.active {
+  background: var(--green-dim);
+  border-color: var(--green);
+  color: var(--green);
+}
+.yn-btn.no.active {
+  background: var(--red-dim);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ═══════════════════════════════════════════════
+   SIGNOFF / FOOTER SECTION
+═══════════════════════════════════════════════ */
+.signoff-section {
+  margin-top: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.signoff-note {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  flex: 1;
+  min-width: 200px;
+  max-width: 260px;
+}
+.signoff-note strong { color: var(--accent); display: block; margin-bottom: 4px; }
+.signoff-note.sections12 strong { color: var(--green); }
+.signoff-note.sections34 strong { color: #A878FF; }
+
+/* ═══════════════════════════════════════════════
+   REFERENCE CODES PANEL
+═══════════════════════════════════════════════ */
+.ref-panel {
+  margin-top: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.ref-panel-header {
+  padding: 10px 16px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+  background: var(--bg-card2);
+}
+.ref-panel-header:hover { color: var(--text); }
+.ref-panel-body {
+  display: none;
+  padding: 16px;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.ref-panel-body.open { display: flex; }
+.ref-col { flex: 1; min-width: 200px; }
+.ref-col h4 {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.ref-item {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.ref-item:last-child { border-bottom: none; }
+.ref-code {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 10px;
+  color: var(--accent);
+  min-width: 36px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+.ref-desc { color: var(--text-muted); line-height: 1.4; }
+
+/* ═══════════════════════════════════════════════
+   UNSAVED BADGE
+═══════════════════════════════════════════════ */
+#save-status {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: rgba(255,184,0,0.15);
+  color: var(--amber);
+  display: none;
+  font-family: var(--mono);
+}
+#save-status.saved {
+  background: var(--green-dim);
+  color: var(--green);
+}
+#save-status.visible { display: inline-block; }
+
+/* ═══════════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════════ */
+.progress-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.progress-bar-track {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+.progress-stats {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.progress-stats span { color: var(--accent); font-weight: 700; }
+
+/* ═══════════════════════════════════════════════
+   PRINT STYLES
+═══════════════════════════════════════════════ */
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body, html { background: #fff !important; color: #000 !important; }
+  #topnav, .nav-actions, .ref-panel, .progress-wrap, .notice-bar, .btn, #save-status { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ TOP NAV ═══════════════════ -->
+<nav id="topnav">
+  <div class="brand">
+    <span class="brand-title">Pre/Post Operational Inspection</span>
+    <span class="brand-sub">SEVIROLI / FRESIA FOODS &mdash; Date Issued: 01/06/26</span>
+  </div>
+  <div class="line-select-wrap">
+    <select id="lineSelect" onchange="loadLine(this.value)">
+      <option value="">— Select Production Line —</option>
+      <option value="tort">#1 &mdash; Building A Tortellini</option>
+      <option value="cav">#1A &mdash; Building A Cavatelli</option>
+      <option value="man">#2 &mdash; Building B Manicotti</option>
+      <option value="shell">#2A &mdash; Building B Shell</option>
+      <option value="nrav">#3 &mdash; North Line Ravioli</option>
+      <option value="npack">#4 &mdash; North Line Packing</option>
+      <option value="srav">#5 &mdash; South Line Ravioli</option>
+      <option value="meat">#8 &mdash; Meat Room</option>
+      <option value="sauce">#9 &mdash; Sauce Plant D2</option>
+      <option value="pasta">#6 &mdash; Pasta Sheet D1</option>
+      <option value="gno">#6A &mdash; Gnocchi D1</option>
+    </select>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
+    <span id="save-status">Unsaved changes</span>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="clearForm()">↺ Clear</button>
+      <button class="btn btn-ghost" onclick="exportJSON()">⬇ Export JSON</button>
+      <button class="btn btn-accent" onclick="printForm()">🖨 Print / PDF</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ APP BODY ═══════════════════ -->
+<div id="app">
+
+  <!-- Empty state -->
+  <div id="empty-state">
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <rect x="8" y="8" width="48" height="48" rx="8" stroke="#4E8BFF" stroke-width="2" stroke-dasharray="6 4"/>
+      <path d="M24 32h16M32 24v16" stroke="#4E8BFF" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h2>Select a Production Line</h2>
+    <p>Choose a line from the dropdown above to begin the inspection form.</p>
+  </div>
+
+  <!-- Form content (hidden until line selected) -->
+  <div id="form-content">
+
+    <!-- FORM HEADER -->
+    <div class="section-label">Inspection Header</div>
+    <div id="form-header-card" class="form-header-card">
+      <div class="field-group">
+        <label>Production Date</label>
+        <input type="date" id="hdrDate" oninput="markDirty()">
+      </div>
+      <div class="field-group">
+        <label>Shift</label>
+        <select id="hdrShift" onchange="markDirty()">
+          <option value="">— Select —</option>
+          <option>1st Shift</option>
+          <option>2nd Shift</option>
+          <option>3rd Shift</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Supervisor Signature</label>
+        <input type="text" id="hdrSupervisor" placeholder="Print name" oninput="markDirty()">
+      </div>
+      <div class="field-group">
+        <label>Reviewed By</label>
+        <input type="text" id="hdrReviewedBy" placeholder="Plant Manager / designee" oninput="markDirty()">
+      </div>
+      <div class="field-group">
+        <label>Preventive Action Code (4)</label>
+        <input type="text" id="hdrPreventive" placeholder="Notes / CAR reference" oninput="markDirty()">
+      </div>
+    </div>
+
+    <div class="notice-bar">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L1 12h12L7 1z" stroke="#FFB800" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 6v3M7 10.5v.5" stroke="#FFB800" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Temporary repairs (C-clamps, string, wire, tape) are <strong>&nbsp;not permitted.&nbsp;</strong> If found, report to Supervisor immediately so a Work Order can be created. For cookers, verify alarm is operational.
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap">
+      <div style="font-size:11px;font-weight:600;color:var(--text-muted);white-space:nowrap;">Completion</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="progress-stats" id="progressStats"><span>0</span> / 0 items</div>
+    </div>
+
+    <!-- PERIOD HEADERS -->
+    <div class="section-label">Inspection Periods</div>
+    <div class="period-grid" id="periodGrid">
+      <div class="period-header-card col-label">
+        <span style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;">Period Details</span>
+      </div>
+      <!-- Period 1 -->
+      <div class="period-header-card">
+        <div class="period-title">
+          Beginning of Operation
+          <span class="period-badge p1">P1</span>
+        </div>
+        <div class="period-fields">
+          <div class="field-row">
+            <div class="field-mini"><label>Time</label><input type="time" id="p1-time" oninput="markDirty()"></div>
+            <div class="field-mini"><label>Date</label><input type="date" id="p1-date" oninput="markDirty()"></div>
+          </div>
+          <div class="field-mini"><label>Line Leader Initials</label><input type="text" id="p1-initials" placeholder="__________" maxlength="20" oninput="markDirty()"></div>
+          <div class="field-row">
+            <div class="field-mini"><label>Dev Code <span style="color:var(--amber)">(2)</span></label><input type="text" id="p1-devcode" placeholder="H/MPN/MPP/MS/PM" maxlength="10" oninput="markDirty()" style="font-family:var(--mono);"></div>
+            <div class="field-mini"><label>Corr Code <span style="color:var(--accent)">(3)</span></label><input type="text" id="p1-corrcode" placeholder="A–F" maxlength="5" oninput="markDirty()" style="font-family:var(--mono);"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:9px;color:var(--text-muted);">Sections 1 &amp; 2 — Line Lead</div>
+      </div>
+      <!-- Period 2 -->
+      <div class="period-header-card">
+        <div class="period-title">
+          First 10 Hours
+          <span class="period-badge p2">P2</span>
+        </div>
+        <div class="period-fields">
+          <div class="field-row">
+            <div class="field-mini"><label>Time</label><input type="time" id="p2-time" oninput="markDirty()"></div>
+            <div class="field-mini"><label>Date</label><input type="date" id="p2-date" oninput="markDirty()"></div>
+          </div>
+          <div class="field-mini"><label>Line Leader Initials</label><input type="text" id="p2-initials" placeholder="__________" maxlength="20" oninput="markDirty()"></div>
+          <div class="field-row">
+            <div class="field-mini"><label>Dev Code <span style="color:var(--amber)">(2)</span></label><input type="text" id="p2-devcode" placeholder="H/MPN/MPP/MS/PM" maxlength="10" oninput="markDirty()" style="font-family:var(--mono);"></div>
+            <div class="field-mini"><label>Corr Code <span style="color:var(--accent)">(3)</span></label><input type="text" id="p2-corrcode" placeholder="A–F" maxlength="5" oninput="markDirty()" style="font-family:var(--mono);"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:9px;color:var(--text-muted);">Sections 1 &amp; 2 — Line Lead</div>
+      </div>
+      <!-- Period 3 -->
+      <div class="period-header-card">
+        <div class="period-title">
+          At 20 Hours
+          <span class="period-badge p3">P3</span>
+        </div>
+        <div class="period-fields">
+          <div class="field-row">
+            <div class="field-mini"><label>Time</label><input type="time" id="p3-time" oninput="markDirty()"></div>
+            <div class="field-mini"><label>Date</label><input type="date" id="p3-date" oninput="markDirty()"></div>
+          </div>
+          <div class="field-mini"><label>Plant Mgr / Designee Initials</label><input type="text" id="p3-initials" placeholder="__________" maxlength="20" oninput="markDirty()"></div>
+          <div class="field-row">
+            <div class="field-mini"><label>Dev Code <span style="color:var(--amber)">(2)</span></label><input type="text" id="p3-devcode" placeholder="H/MPN/MPP/MS/PM" maxlength="10" oninput="markDirty()" style="font-family:var(--mono);"></div>
+            <div class="field-mini"><label>Corr Code <span style="color:var(--accent)">(3)</span></label><input type="text" id="p3-corrcode" placeholder="A–F" maxlength="5" oninput="markDirty()" style="font-family:var(--mono);"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:9px;color:#A878FF;">Sections 3 &amp; 4 — Plant Manager</div>
+      </div>
+      <!-- Period 4 -->
+      <div class="period-header-card">
+        <div class="period-title">
+          End of Operation
+          <span class="period-badge p4">P4</span>
+        </div>
+        <div class="period-fields">
+          <div class="field-row">
+            <div class="field-mini"><label>Time</label><input type="time" id="p4-time" oninput="markDirty()"></div>
+            <div class="field-mini"><label>Date</label><input type="date" id="p4-date" oninput="markDirty()"></div>
+          </div>
+          <div class="field-mini"><label>Plant Mgr / Designee Initials</label><input type="text" id="p4-initials" placeholder="__________" maxlength="20" oninput="markDirty()"></div>
+          <div class="field-row">
+            <div class="field-mini"><label>Dev Code <span style="color:var(--amber)">(2)</span></label><input type="text" id="p4-devcode" placeholder="H/MPN/MPP/MS/PM" maxlength="10" oninput="markDirty()" style="font-family:var(--mono);"></div>
+            <div class="field-mini"><label>Corr Code <span style="color:var(--accent)">(3)</span></label><input type="text" id="p4-corrcode" placeholder="A–F" maxlength="5" oninput="markDirty()" style="font-family:var(--mono);"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:9px;color:#A878FF;">Sections 3 &amp; 4 — Plant Manager</div>
+      </div>
+    </div>
+
+    <!-- EQUIPMENT TABLE -->
+    <div class="section-label">Equipment Inspection</div>
+    <div class="equip-table-wrap">
+      <table class="equip-table">
+        <thead>
+          <tr>
+            <th style="text-align:left;width:240px;">Equipment / Component</th>
+            <th>P1 — BOO<br><span style="font-weight:400;font-size:9px;color:var(--text-dim);">Beginning</span></th>
+            <th>P2 — 10hr<br><span style="font-weight:400;font-size:9px;color:var(--text-dim);">10 Hours</span></th>
+            <th>P3 — 20hr<br><span style="font-weight:400;font-size:9px;color:var(--text-dim);">20 Hours</span></th>
+            <th>P4 — EOO<br><span style="font-weight:400;font-size:9px;color:var(--text-dim);">End of Op</span></th>
+          </tr>
+        </thead>
+        <tbody id="equipTbody">
+          <!-- Dynamically populated -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SCALE VERIFICATION -->
+    <div class="section-label">Buggy Floor Scale Verification — Meat Room</div>
+    <div class="scale-section">
+      <div class="scale-section-header">50 LBS Reference Weight Check</div>
+      <div class="scale-grid">
+        <!-- Row 1: Reference label / ref weight cells -->
+        <div class="scale-row-label ref-weight">Reference Weight</div>
+        <div class="scale-cell" style="border-top:none;"><span class="scale-ref-value">50 LBS</span></div>
+        <div class="scale-cell" style="border-top:none;"><span class="scale-ref-value">50 LBS</span></div>
+        <div class="scale-cell" style="border-top:none;"><span class="scale-ref-value">50 LBS</span></div>
+        <div class="scale-cell" style="border-top:none;"><span class="scale-ref-value">50 LBS</span></div>
+        <!-- Row 2: Actual weight -->
+        <div class="scale-row-label">Actual Weight (lbs)</div>
+        <div class="scale-cell"><input type="text" id="sc1-actual" placeholder="0.00" oninput="markDirty()" style="font-family:var(--mono);font-size:13px;font-weight:700;"></div>
+        <div class="scale-cell"><input type="text" id="sc2-actual" placeholder="0.00" oninput="markDirty()" style="font-family:var(--mono);font-size:13px;font-weight:700;"></div>
+        <div class="scale-cell"><input type="text" id="sc3-actual" placeholder="0.00" oninput="markDirty()" style="font-family:var(--mono);font-size:13px;font-weight:700;"></div>
+        <div class="scale-cell"><input type="text" id="sc4-actual" placeholder="0.00" oninput="markDirty()" style="font-family:var(--mono);font-size:13px;font-weight:700;"></div>
+        <!-- Row 3: Initial name -->
+        <div class="scale-row-label">Inspector Initial / Name</div>
+        <div class="scale-cell"><input type="text" id="sc1-name" placeholder="Initial" oninput="markDirty()"></div>
+        <div class="scale-cell"><input type="text" id="sc2-name" placeholder="Initial" oninput="markDirty()"></div>
+        <div class="scale-cell"><input type="text" id="sc3-name" placeholder="Initial" oninput="markDirty()"></div>
+        <div class="scale-cell"><input type="text" id="sc4-name" placeholder="Initial" oninput="markDirty()"></div>
+      </div>
+    </div>
+
+    <!-- SAFETY COMPLIANCE -->
+    <div class="section-label">Safety Compliance Check</div>
+    <div class="safety-section">
+      <div class="safety-section-header">Answer per inspection period</div>
+      <div class="safety-grid">
+        <!-- PPE -->
+        <div class="safety-row-label">Are employees using required PPE?</div>
+        <div class="safety-cell"><div class="yn-group">
+          <button class="yn-btn yes" data-q="ppe" data-p="1" onclick="setYN('ppe',1,'YES',this)">YES</button>
+          <button class="yn-btn no" data-q="ppe" data-p="1" onclick="setYN('ppe',1,'NO',this)">NO</button>
+        </div></div>
+        <div class="safety-cell"><div class="yn-group">
+          <button class="yn-btn yes" data-q="ppe" data-p="2" onclick="setYN('ppe',2,'YES',this)">YES</button>
+          <button class="yn-btn no" data-q="ppe" data-p="2" onclick="setYN('ppe',2,'NO',this)">NO</button>
+        </div></div>
+        <div class="safety-cell"><div class="yn-group">
+          <button class="yn-btn yes" data-q="ppe" data-p="3" onclick="setYN('ppe',3,'YES',this)">YES</button>
+          <button class="yn-btn no" data-q="ppe" data-p="3" onclick="setYN('ppe',3,'NO',this)">NO</button>
+        </div></div>
+        <div class="safety-cell"><div class="yn-group">
+          <button class="yn-btn yes" data-q="ppe" data-p="4" onclick="setYN('ppe',4,'YES',this)">YES</button>
+          <button class="yn-btn no" data-q="ppe" data-p="4" onclick="setYN('ppe',4,'NO',this)">NO</button>
+        </div></div>
+        <!-- Guards -->
+        <div class="safety-row-label">Are designated guards in proper working condition?</div>
+        <div class="safety-cell"><div class="yn-group">
+          <button class="yn-btn yes" data-q="guards" data-p="1" onclick="setYN('guards',1,'YES',this)">YES</button>
+          <button class="yn-btn no" data-q="guards" data-p="1" onclick="setYN('guards',1,'NO',this)">NO</button>
+        </div></div>
+        <div class="safety-cell"><div class="yn-group">
+          <button class="yn-btn yes" data-q="guards" data-p="2" onclick="setYN('guards',2,'YES',this)">YES</button>
+          <button class="yn-btn no" data-q="guards" data-p="2" onclick="setYN('guards',2,'NO',this)">NO</button>
+        </div></div>
+        <div class="safety-cell"><div class="yn-group">
+          <button class="yn-btn yes" data-q="guards" data-p="3" onclick="setYN('guards',3,'YES',this)">YES</button>
+          <button class="yn-btn no" data-q="guards" data-p="3" onclick="setYN('guards',3,'NO',this)">NO</button>
+        </div></div>
+        <div class="safety-cell"><div class="yn-group">
+          <button class="yn-btn yes" data-q="guards" data-p="4" onclick="setYN('guards',4,'YES',this)">YES</button>
+          <button class="yn-btn no" data-q="guards" data-p="4" onclick="setYN('guards',4,'NO',this)">NO</button>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- REFERENCE CODES -->
+    <div class="ref-panel">
+      <div class="ref-panel-header" onclick="toggleRef()">
+        <span>Reference Codes — Deviation, Corrective &amp; Preventive Actions</span>
+        <span id="refToggleIcon">▼ Expand</span>
+      </div>
+      <div class="ref-panel-body" id="refBody">
+        <div class="ref-col">
+          <h4>Deviation Codes (2)</h4>
+          <div class="ref-item"><span class="ref-code">H</span><span class="ref-desc">Hairline crack, no missing piece</span></div>
+          <div class="ref-item"><span class="ref-code">MPN</span><span class="ref-desc">Missing piece during production — no product involved</span></div>
+          <div class="ref-item"><span class="ref-code">MPP</span><span class="ref-desc">Missing piece during production — product involved</span></div>
+          <div class="ref-item"><span class="ref-code">MS</span><span class="ref-desc">Missing piece during sanitation</span></div>
+          <div class="ref-item"><span class="ref-code">PM</span><span class="ref-desc">Pre-marked established missing piece</span></div>
+        </div>
+        <div class="ref-col">
+          <h4>Corrective Action Codes (3)</h4>
+          <div class="ref-item"><span class="ref-code">A</span><span class="ref-desc">Equipment inspected by QA supervisor &amp; maintenance — no FM risk to product</span></div>
+          <div class="ref-item"><span class="ref-code">B</span><span class="ref-desc">Replace the broken parts</span></div>
+          <div class="ref-item"><span class="ref-code">C</span><span class="ref-desc">Work order placed to maintenance</span></div>
+          <div class="ref-item"><span class="ref-code">D</span><span class="ref-desc">Equipment taken out of production</span></div>
+          <div class="ref-item"><span class="ref-code">E</span><span class="ref-desc">Place product on hold &amp; SEV 109 (extraneous material control policy)</span></div>
+          <div class="ref-item"><span class="ref-code">F</span><span class="ref-desc">Disassemble and inspect screen for blockage</span></div>
+        </div>
+        <div class="ref-col">
+          <h4>Preventive Action Code (4)</h4>
+          <div class="ref-item"><span class="ref-code">CAR</span><span class="ref-desc">Corrective Action Report — opened by Production Manager &amp; Supervisor when product is involved</span></div>
+          <h4 style="margin-top:16px;">Status Legend</h4>
+          <div class="ref-item"><span class="ref-code" style="color:var(--green);">ACC</span><span class="ref-desc">Acceptable — meets operational standards</span></div>
+          <div class="ref-item"><span class="ref-code" style="color:var(--amber);">N/O</span><span class="ref-desc">Not Operational — equipment down or inactive</span></div>
+          <div class="ref-item"><span class="ref-code" style="color:var(--red);">N/C</span><span class="ref-desc">Non-Conformance — requires deviation &amp; corrective action codes</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-content -->
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   EQUIPMENT DATA — ALL 11 LINES
+═══════════════════════════════════════════════ */
+const LINES = {
+  tort: {
+    label: '#1 — Building A Tortellini',
+    formNum: '#1',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'SCREWS — PASTA MIXER (1, 2, 3, 4)',
+      'CONVEYOR 1 — LINE 1',
+      'AGNELLI LINE 1 / LAMINATOR ROLLER SAFETY COVER (1–7)',
+      'EGG TANK SYSTEM (1–4)',
+      'SCREWS — PASTA AND FILLING TROLLEYS',
+      'METAL DETECTOR #1 — CONVEYOR',
+      'BUCKET CONVEYOR #1 TO X-RAY MACHINE',
+      'X-RAY MACHINE CONVEYOR',
+      'CONVEYOR #2',
+      'CONVEYOR #3',
+      '(BIG) COOKER',
+      'SMALL CONVEYOR 4',
+      'LYCO COOLER',
+      'CONVEYOR 5 AFTER LYCO COOLER',
+      'SHAKER TO FREEZER',
+      'T-SHAKER AFTER FREEZER',
+      'SPIRAL',
+      'BIN METAL DETECTOR #3',
+      'ITC1 — BUCKET CONVEYOR',
+      'DISTRIBUTION CONVEYOR #D1',
+      'FASTBACK WEIGHER FEEDER #1',
+      'DISTRIBUTION CONVEYOR #D2',
+      'FASTBACK WEIGHER FEEDER #2',
+      'DISTRIBUTION CONVEYOR #D3',
+      'FASTBACK WEIGHER FEEDER #3',
+      'HAYSSEN SCALES #1',
+      'HAYSSEN SCALES #2',
+      'HAYSSEN SCALES #3',
+      'HAYSSEN TUBES',
+      'LONG PLASTIC CONVEYOR UNDER HAYSSEN',
+      'Z CONVEYOR AFTER LONG CONVEYOR',
+      'CONVEYOR CAROUSEL',
+      'CONTAINER INSPECTION',
+      'METAL DETECTOR #2',
+      'CONVEYOR TO MEZZANINE PACKING AREA',
+      'PACKING CONVEYOR'
+    ]
+  },
+  cav: {
+    label: '#1A — Building A Cavatelli',
+    formNum: '#1A',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'PASTA MIXER #2 & #4',
+      'EGG SYSTEM 2 & 4',
+      'CAVATELLI MACHINE #1',
+      'CAVATELLI MACHINE #2',
+      'MACHINE #1 SAFETY COVER',
+      'MACHINE #2 SAFETY COVER',
+      'METAL DETECTOR #1 — CONVEYOR',
+      'BUCKET CONVEYOR #1 TO X-RAY MACHINE',
+      'X-RAY MACHINE CONVEYOR',
+      'CONVEYOR #2',
+      'CONVEYOR #3',
+      '(BIG) COOKER',
+      'SMALL CONVEYOR 4',
+      'LYCO COOLER',
+      'CONVEYOR 5 AFTER LYCO COOLER',
+      'SHAKER TO FREEZER',
+      'T-SHAKER AFTER FREEZER',
+      'SPIRAL',
+      'BIN METAL DETECTOR #3',
+      'ITC1 — BUCKET CONVEYOR',
+      'DISTRIBUTION CONVEYOR #D1',
+      'FASTBACK WEIGHER FEEDER #1',
+      'DISTRIBUTION CONVEYOR #D2',
+      'FASTBACK WEIGHER FEEDER #2',
+      'DISTRIBUTION CONVEYOR #D3',
+      'FASTBACK WEIGHER FEEDER #3',
+      'HAYSSEN SCALES #1',
+      'HAYSSEN SCALES #2',
+      'HAYSSEN SCALES #3',
+      'HAYSSEN TUBES',
+      'LONG PLASTIC CONVEYOR UNDER HAYSSEN',
+      'Z CONVEYOR AFTER LONG CONVEYOR',
+      'CONVEYOR CAROUSEL',
+      'METAL DETECTOR #2',
+      'CONVEYOR TO MEZZANINE PACKING AREA',
+      'PACKING CONVEYOR'
+    ]
+  },
+  man: {
+    label: '#2 — Building B Manicotti',
+    formNum: '#2',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'PASTA MIXER',
+      'EGG TANK',
+      'CONVEYOR TO AGNELLI',
+      'LAMINATOR',
+      'AGNELLI MACHINE',
+      'COOKER',
+      'BLUE CONVEYOR BELT AFTER COOKER',
+      'PASTA SHEET CONVEYOR',
+      'BUGGY ELEVATOR',
+      'CHEESE PUMP',
+      'CHEESE FILTER',
+      'CHEESE FEEDER',
+      'CHEESE MIXER "B"',
+      'LONG BLUE CONVEYOR BELT',
+      'KNIFE CUTTERS',
+      'WHITE & BLUE U-SHAPE CONVEYOR',
+      'FREEZER',
+      'CONVEYOR EXIT FREEZER',
+      'CONVEYOR TO SHAKER',
+      'FAST BACK SHAKER CONVEYOR TO HAYSSEN',
+      'OVERFLOW CONVEYOR',
+      'HAYSSEN SCALES',
+      'HAYSSEN MACHINE',
+      'HAYSSEN TUBES',
+      'CONVEYOR AFTER HAYSSEN',
+      'CONVEYOR METAL DETECTOR',
+      'BAG / PACKING CAROUSEL',
+      'WEIGHING TABLES AND SCALE',
+      '— MEAT ROOM —',
+      'SILENT CUTTER — COVER',
+      'SILENT CUTTER — WHEEL',
+      'SILENT CUTTER — BLADES',
+      'SMALL CHEESE MIXER',
+      'CHEESE GRINDER',
+      'WATER METER'
+    ]
+  },
+  shell: {
+    label: '#2A — Building B Shell',
+    formNum: '#2A',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'PASTA MIXER 1',
+      'EGG TANK',
+      'CONVEYOR 2',
+      'CONVEYOR 3',
+      'PASTA MIXER',
+      'EXTRUDER',
+      'SHELL DIE',
+      'CONVEYOR 4',
+      'CONVEYOR 5',
+      'COOKER',
+      'COOLER',
+      'CONVEYOR AFTER COOKER',
+      'CHEESE MIXER "B"',
+      'BUGGY ELEVATOR',
+      'CHEESE PUMP',
+      'CHEESE FILTER',
+      'CHEESE FEEDER',
+      'SHELL GEAR BOX',
+      'SHELL FILLING TUBES',
+      'WHITE & BLUE U-SHAPE CONVEYOR',
+      'FREEZER',
+      'CONVEYOR EXIT FREEZER',
+      'CONVEYOR TO SHAKER',
+      'FAST BACK SHAKER CONVEYOR TO HAYSSEN',
+      'OVERFLOW CONVEYOR',
+      'HAYSSEN SCALES',
+      'HAYSSEN MACHINE',
+      'HAYSSEN TUBES',
+      'CONVEYOR AFTER HAYSSEN',
+      'CONVEYOR METAL DETECTOR',
+      'BAG / PACKING CAROUSEL',
+      'WEIGHING TABLES AND SCALE',
+      '— MEAT ROOM —',
+      'SILENT CUTTER — COVER',
+      'SILENT CUTTER — WHEEL',
+      'SILENT CUTTER — BLADES',
+      'SMALL CHEESE MIXER',
+      'CHEESE GRINDER',
+      'WATER METER'
+    ]
+  },
+  nrav: {
+    label: '#3 — North Line Ravioli',
+    formNum: '#3',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'PASTA MIXER',
+      'EGG TANK 1 & 2',
+      'AGNELLI 1 & 2',
+      'DOMINIONI 3 & 4',
+      'DIE CONVEYOR',
+      'DOMINIONI FEEDER / DISPENSER 3',
+      'DOMINIONI FEEDER / DISPENSER 4',
+      'PASTA RETURN HOPPER 1 AND 2',
+      'CHEESE PUMP FILTER',
+      'BLOWER 1 AND PIPE',
+      'BLOWER 2 AND PIPE',
+      'BLOWER 3 AND PIPE',
+      'BLOWER 4 AND PIPE',
+      'SCRAP RETURN CONVEYOR — AGNELLI 1 & 2',
+      'SCRAP RETURN CONVEYOR — DOMINIONI 3 & 4',
+      'DISCHARGE CONVEYOR 1',
+      'DISCHARGE CONVEYOR 2',
+      'DISCHARGE CONVEYOR 3',
+      'DISCHARGE CONVEYOR 4',
+      'RAVIOLI INCLINE CONVEYOR',
+      'COOKER',
+      'LYCO COOLER',
+      'CONVEYOR #3',
+      'RAVIOLI LONG METAL BELT',
+      'SHORT METAL CONVEYOR / VIBRATOR',
+      'AERO FREEZER',
+      '— MIXING ROOM —',
+      'CHEESE GRINDER',
+      'ROUND SILENT CUTTER COVER — MIXING ROOM'
+    ]
+  },
+  npack: {
+    label: '#4 — North Line Packing',
+    formNum: '#4',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'EXIT FREEZER CONVEYOR BELT — T1',
+      'TRANSFER CONVEYOR — T2',
+      'TRANSFER CONVEYOR — T3',
+      'SPIRAL',
+      'TRANSFER (REFEED) CONVEYOR',
+      'DISTRIBUTION CONVEYOR — D1',
+      'DISTRIBUTION CONVEYOR — D2',
+      'FASTBACK WEIGHER FEEDER #1',
+      'FASTBACK WEIGHER FEEDER #2',
+      'HAYSSEN SCALES #1',
+      'HAYSSEN SCALES #2',
+      'HAYSSEN TUBES',
+      'LONG CONVEYOR BELT #4',
+      'CONVEYOR PRIOR TO X-RAY',
+      'X-RAY',
+      'X-RAY REJECTION BELT',
+      'CONVEYOR BELT #5',
+      'CONVEYOR BELT #6'
+    ]
+  },
+  srav: {
+    label: '#5 — South Line Ravioli',
+    formNum: '#5',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'PASTA MIXER',
+      'EGG TANK 1 & 2',
+      'DOMINIONI 3',
+      'DOMINIONI 4',
+      'DIE CONVEYOR',
+      'DOMINIONI FEEDER / DISPENSER 3',
+      'DOMINIONI FEEDER / DISPENSER 4',
+      'PASTA RETURN HOPPER 1 AND 2',
+      'CHEESE PUMP FILTER',
+      'BLOWER 3 AND PIPE',
+      'BLOWER 4 AND PIPE',
+      'SCRAP RETURN CONVEYOR — DOMINIONI 3 & 4',
+      'DISCHARGE CONVEYOR 3',
+      'DISCHARGE CONVEYOR 4',
+      'RAVIOLI INCLINE CONVEYOR',
+      'CONVEYOR TO COOKER',
+      'COOKER',
+      'LYCO COOLER',
+      'LINK CONVEYOR TO FREEZER BOX',
+      'CONVEYOR AFTER FREEZER BOX',
+      'SPIRAL',
+      'BUCKET CONVEYOR',
+      'FAST BACK TO HAYSSEN',
+      'HAYSSEN SCALES',
+      'HAYSSEN TUBES',
+      'CONVEYOR AFTER HAYSSEN',
+      'METAL DETECTOR',
+      'PACKING TABLE'
+    ]
+  },
+  meat: {
+    label: '#8 — Meat Room',
+    formNum: '#8',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'SILENT CUTTER — COVER',
+      'SILENT CUTTER — WHEEL',
+      'SILENT CUTTER — BLADES',
+      'VVS LARGE MIXER',
+      'AUGER (MEAT CHOPPER)',
+      'VVS SMALL MIXER',
+      'VVS CONVEYOR',
+      'SMALL CHEESE MIXER',
+      'CHEESE GRINDER',
+      'WATER METER'
+    ]
+  },
+  sauce: {
+    label: '#9 — Sauce Plant D2',
+    formNum: '#9',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'PIPE & CLAMP CONNECTIONS',
+      'KETTLE #1',
+      'KETTLE #2',
+      'LOBE PUMP',
+      'GASKETS',
+      'CHESTER JENSEN WATER COOLER',
+      'SCREEN FOR THE PIPES',
+      'HOMOGENIZER DISTRIBUTION PUMP',
+      'EGG & MILK PIPE CONNECTOR',
+      'VIKING PKG MACHINE',
+      'LARGE DIAPHRAGM PUMP',
+      'SMALL DIAPHRAGM PUMP',
+      'DISCHARGE CONVEYOR',
+      'METAL DETECTOR CONVEYOR',
+      'INCLINE CONVEYOR',
+      'LYCO COOLER',
+      'LYCO DISCHARGE WATER TANK CONVEYOR',
+      'DEWATERING SHAKER',
+      'CAROUSEL TABLE',
+      'CHEESE GRINDER',
+      'GAUGE INSPECTION',
+      'CHEESE WIRE CUTTER',
+      'ROSS SHEAR BLENDER'
+    ]
+  },
+  pasta: {
+    label: '#6 — Pasta Sheet D1',
+    formNum: '#6',
+    equipment: [
+      'PASTA SHEET MIXER',
+      'PASTA SHEETER',
+      'PASTA SHEETER DOOR',
+      'EGG TANK',
+      'FLOUR HOPPER',
+      'LAMINATOR',
+      'COOKER',
+      'RINSE TANK',
+      'RINSE TANK CONVEYOR',
+      'BLUE BELT CONVEYOR',
+      'CUTTING CONVEYOR (LONG / SHORT)',
+      'KNIFE CUTTERS',
+      'PASTA SHEET TABLE AND SCALE TOP',
+      'U CONVEYOR',
+      'LINDE FREEZER TUNNEL',
+      'PASTA SHEET TABLE AFTER FREEZER',
+      'METAL DETECTOR CONVEYOR',
+      'UTENSILS'
+    ]
+  },
+  gno: {
+    label: '#6A — Gnocchi D1',
+    formNum: '#6A',
+    equipment: [
+      'SAFETY AND PP STICKERS IN AREA',
+      'DOUBLE ARM MIXER',
+      'GNOCCHI MACHINE',
+      'GNOCCHI MACHINE PARTS',
+      'GNOCCHI SHAKER',
+      'LINDE FREEZER TUNNEL',
+      'CONVEYOR AFTER LINDE FREEZER',
+      'CONVEYOR TO PACKING SCALES',
+      'OHLSON SCALES',
+      'HAYSSEN MACHINES',
+      'HAYSSEN TUBES',
+      'CONVEYOR AFTER HAYSSEN',
+      'METAL DETECTOR'
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let currentLine = null;
+let formData = {};
+let safetyData = { ppe: {}, guards: {} };
+let isDirty = false;
+
+const STORAGE_KEY = 'prepost_inspection_v3';
+
+function getState() {
+  return {
+    lineId: currentLine,
+    lineName: currentLine ? LINES[currentLine].label : '',
+    date: document.getElementById('hdrDate')?.value || '',
+    shift: document.getElementById('hdrShift')?.value || '',
+    supervisor: document.getElementById('hdrSupervisor')?.value || '',
+    reviewedBy: document.getElementById('hdrReviewedBy')?.value || '',
+    preventive: document.getElementById('hdrPreventive')?.value || '',
+    periods: [1,2,3,4].map(p => ({
+      time: document.getElementById(`p${p}-time`)?.value || '',
+      date: document.getElementById(`p${p}-date`)?.value || '',
+      initials: document.getElementById(`p${p}-initials`)?.value || '',
+      devCode: document.getElementById(`p${p}-devcode`)?.value || '',
+      corrCode: document.getElementById(`p${p}-corrcode`)?.value || ''
+    })),
+    equipment: formData,
+    scale: [1,2,3,4].map(p => ({
+      actualWeight: document.getElementById(`sc${p}-actual`)?.value || '',
+      name: document.getElementById(`sc${p}-name`)?.value || ''
+    })),
+    safety: safetyData
+  };
+}
+
+function loadState(state) {
+  if (!state || !state.lineId) return;
+  document.getElementById('lineSelect').value = state.lineId;
+  loadLine(state.lineId, false);
+  setTimeout(() => {
+    setField('hdrDate', state.date);
+    setField('hdrShift', state.shift);
+    setField('hdrSupervisor', state.supervisor);
+    setField('hdrReviewedBy', state.reviewedBy);
+    setField('hdrPreventive', state.preventive);
+    (state.periods || []).forEach((p, i) => {
+      const n = i + 1;
+      setField(`p${n}-time`, p.time);
+      setField(`p${n}-date`, p.date);
+      setField(`p${n}-initials`, p.initials);
+      setField(`p${n}-devcode`, p.devCode);
+      setField(`p${n}-corrcode`, p.corrCode);
+    });
+    formData = state.equipment || {};
+    safetyData = state.safety || { ppe: {}, guards: {} };
+    (state.scale || []).forEach((s, i) => {
+      const n = i + 1;
+      setField(`sc${n}-actual`, s.actualWeight);
+      setField(`sc${n}-name`, s.name);
+    });
+    restoreEquipmentUI();
+    restoreSafetyUI();
+    updateProgress();
+    markClean();
+  }, 50);
+}
+
+function setField(id, val) {
+  const el = document.getElementById(id);
+  if (el && val !== undefined && val !== null) el.value = val;
+}
+
+/* ═══════════════════════════════════════════════
+   LOAD LINE
+═══════════════════════════════════════════════ */
+function loadLine(lineId, resetData = true) {
+  if (!lineId) {
+    document.getElementById('empty-state').style.display = 'flex';
+    document.getElementById('form-content').classList.remove('active');
+    currentLine = null;
+    return;
+  }
+
+  const line = LINES[lineId];
+  if (!line) return;
+
+  currentLine = lineId;
+
+  if (resetData) {
+    formData = {};
+    safetyData = { ppe: {}, guards: {} };
+  }
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('form-content').classList.add('active');
+
+  // Render equipment table
+  renderEquipmentTable(line.equipment);
+
+  if (resetData) {
+    // Set today's date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('hdrDate').value = today;
+    [1,2,3,4].forEach(p => {
+      document.getElementById(`p${p}-date`).value = today;
+    });
+    clearScaleAndSafety();
+    updateProgress();
+    markDirty();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER EQUIPMENT TABLE
+═══════════════════════════════════════════════ */
+function renderEquipmentTable(equipment) {
+  const tbody = document.getElementById('equipTbody');
+  tbody.innerHTML = '';
+
+  equipment.forEach((item, idx) => {
+    // Separator row
+    if (item.startsWith('—')) {
+      const tr = document.createElement('tr');
+      tr.className = 'section-sep';
+      tr.innerHTML = `<td colspan="5" style="text-align:center;">
+        <span style="font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--accent);">
+          ▸ ${item.replace(/—/g, '').trim()}
+        </span>
+      </td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    const key = `eq_${idx}`;
+    if (!formData[key]) formData[key] = { name: item, statuses: {} };
+
+    const tr = document.createElement('tr');
+    tr.id = `row_${key}`;
+    tr.innerHTML = `
+      <td title="${item}">${item}</td>
+      ${[1,2,3,4].map(p => `
+        <td class="status-cell">
+          <div class="status-group">
+            <button class="status-btn acc" onclick="setStatus('${key}',${p},'ACC',this)">ACC</button>
+            <button class="status-btn no" onclick="setStatus('${key}',${p},'N/O',this)">N/O</button>
+            <button class="status-btn nc" onclick="setStatus('${key}',${p},'N/C',this)">N/C</button>
+          </div>
+        </td>
+      `).join('')}
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Loose tools statement
+  const tr = document.createElement('tr');
+  tr.className = 'tools-statement-row';
+  tr.innerHTML = `<td colspan="5">⚠ Loose tools must be removed and stored in the dedicated tool box PRIOR to production start</td>`;
+  tbody.appendChild(tr);
+}
+
+/* ═══════════════════════════════════════════════
+   STATUS LOGIC
+═══════════════════════════════════════════════ */
+function setStatus(key, period, status, btn) {
+  if (!formData[key]) formData[key] = { statuses: {} };
+
+  const current = formData[key].statuses[period];
+  if (current === status) {
+    // Toggle off
+    formData[key].statuses[period] = null;
+    btn.classList.remove('active');
+  } else {
+    formData[key].statuses[period] = status;
+    // Clear siblings
+    const row = btn.closest('tr');
+    const cell = btn.closest('td');
+    cell.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  updateNCCount();
+  updateProgress();
+  markDirty();
+}
+
+function updateNCCount() {
+  [1,2,3,4].forEach(p => {
+    let count = 0;
+    Object.values(formData).forEach(eq => {
+      if (eq.statuses && eq.statuses[p] === 'N/C') count++;
+    });
+    const badge = document.getElementById(`nc-badge-p${p}`);
+    if (badge) {
+      badge.textContent = count;
+      badge.classList.toggle('visible', count > 0);
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   RESTORE UI FROM STATE
+═══════════════════════════════════════════════ */
+function restoreEquipmentUI() {
+  Object.entries(formData).forEach(([key, eq]) => {
+    if (!eq.statuses) return;
+    [1,2,3,4].forEach(p => {
+      const status = eq.statuses[p];
+      if (!status) return;
+      const row = document.getElementById(`row_${key}`);
+      if (!row) return;
+      const cells = row.querySelectorAll('.status-cell');
+      const cell = cells[p - 1];
+      if (!cell) return;
+      cell.querySelectorAll('.status-btn').forEach(btn => {
+        if (btn.textContent.trim() === status) btn.classList.add('active');
+      });
+    });
+  });
+  updateNCCount();
+}
+
+function restoreSafetyUI() {
+  ['ppe', 'guards'].forEach(q => {
+    [1,2,3,4].forEach(p => {
+      const val = safetyData[q] && safetyData[q][p];
+      if (!val) return;
+      document.querySelectorAll(`.yn-btn[data-q="${q}"][data-p="${p}"]`).forEach(btn => {
+        if (btn.textContent.trim() === val) btn.classList.add('active');
+      });
+    });
+  });
+}
+
+function clearScaleAndSafety() {
+  [1,2,3,4].forEach(p => {
+    const actEl = document.getElementById(`sc${p}-actual`);
+    const nmEl = document.getElementById(`sc${p}-name`);
+    if (actEl) actEl.value = '';
+    if (nmEl) nmEl.value = '';
+  });
+  document.querySelectorAll('.yn-btn').forEach(b => b.classList.remove('active'));
+  safetyData = { ppe: {}, guards: {} };
+}
+
+/* ═══════════════════════════════════════════════
+   SAFETY YES/NO
+═══════════════════════════════════════════════ */
+function setYN(question, period, val, btn) {
+  if (!safetyData[question]) safetyData[question] = {};
+  const current = safetyData[question][period];
+  if (current === val) {
+    safetyData[question][period] = null;
+    btn.classList.remove('active');
+  } else {
+    safetyData[question][period] = val;
+    btn.closest('.yn-group').querySelectorAll('.yn-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  markDirty();
+}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS
+═══════════════════════════════════════════════ */
+function updateProgress() {
+  const line = currentLine ? LINES[currentLine] : null;
+  if (!line) return;
+
+  const equipCount = line.equipment.filter(e => !e.startsWith('—')).length;
+  const totalSlots = equipCount * 4; // 4 periods
+  let filled = 0;
+
+  Object.values(formData).forEach(eq => {
+    if (!eq.statuses) return;
+    [1,2,3,4].forEach(p => {
+      if (eq.statuses[p]) filled++;
+    });
+  });
+
+  const pct = totalSlots > 0 ? Math.round((filled / totalSlots) * 100) : 0;
+  const bar = document.getElementById('progressBar');
+  const stats = document.getElementById('progressStats');
+  if (bar) bar.style.width = pct + '%';
+  if (stats) stats.innerHTML = `<span>${filled}</span> / ${totalSlots} slots &nbsp;&bull;&nbsp; <span>${pct}%</span> complete`;
+
+  // Update bar color
+  if (bar) {
+    if (pct === 100) bar.style.background = 'var(--green)';
+    else if (pct >= 50) bar.style.background = 'var(--accent)';
+    else bar.style.background = 'var(--amber)';
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   DIRTY / CLEAN
+═══════════════════════════════════════════════ */
+let saveTimeout;
+function markDirty() {
+  isDirty = true;
+  const el = document.getElementById('save-status');
+  if (el) {
+    el.textContent = 'Unsaved changes';
+    el.className = 'visible';
+  }
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => saveToStorage(), 1500);
+}
+
+function markClean() {
+  isDirty = false;
+  const el = document.getElementById('save-status');
+  if (el) {
+    el.textContent = 'Saved';
+    el.className = 'saved visible';
+    setTimeout(() => { if (el.classList.contains('saved')) el.className = ''; }, 2500);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════════════ */
+function saveToStorage() {
+  try {
+    const state = getState();
+    const storage = window.storage || localStorage;
+    if (window.storage) {
+      window.storage.set(STORAGE_KEY, JSON.stringify(state)).catch(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      });
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    markClean();
+  } catch (e) {
+    showError('Auto-save failed: ' + e.message);
+  }
+}
+
+function loadFromStorage() {
+  try {
+    let raw = null;
+    if (window.storage) {
+      window.storage.get(STORAGE_KEY).then(result => {
+        if (result && result.value) {
+          const state = JSON.parse(result.value);
+          loadState(state);
+        }
+      }).catch(() => {
+        raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) loadState(JSON.parse(raw));
+      });
+    } else {
+      raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) loadState(JSON.parse(raw));
+    }
+  } catch (e) {
+    console.warn('Could not load saved state:', e);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   EXPORT JSON
+═══════════════════════════════════════════════ */
+function exportJSON() {
+  if (!currentLine) { alert('Select a production line first.'); return; }
+  const state = getState();
+  state.exportedAt = new Date().toISOString();
+  state.version = '1.0';
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  a.href = url;
+  a.download = `inspection_${(currentLine || 'form')}_${ts}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ═══════════════════════════════════════════════
+   CLEAR FORM
+═══════════════════════════════════════════════ */
+function clearForm() {
+  if (!confirm('Clear all form data for the current line? This cannot be undone.')) return;
+  formData = {};
+  safetyData = { ppe: {}, guards: {} };
+  document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.yn-btn').forEach(b => b.classList.remove('active'));
+  ['hdrDate','hdrShift','hdrSupervisor','hdrReviewedBy','hdrPreventive'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  [1,2,3,4].forEach(p => {
+    ['time','date','initials','devcode','corrcode'].forEach(f => {
+      const el = document.getElementById(`p${p}-${f}`);
+      if (el) el.value = '';
+    });
+    const actEl = document.getElementById(`sc${p}-actual`);
+    const nmEl = document.getElementById(`sc${p}-name`);
+    if (actEl) actEl.value = '';
+    if (nmEl) nmEl.value = '';
+  });
+  updateProgress();
+  updateNCCount();
+  markDirty();
+  // Set today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('hdrDate').value = today;
+}
+
+/* ═══════════════════════════════════════════════
+   REFERENCE PANEL TOGGLE
+═══════════════════════════════════════════════ */
+function toggleRef() {
+  const body = document.getElementById('refBody');
+  const icon = document.getElementById('refToggleIcon');
+  const open = body.classList.toggle('open');
+  icon.textContent = open ? '▲ Collapse' : '▼ Expand';
+}
+
+/* ═══════════════════════════════════════════════
+   PRINT / PDF
+═══════════════════════════════════════════════ */
+function printForm() {
+  if (!currentLine) { alert('Select a production line first.'); return; }
+  const state = getState();
+  const line = LINES[currentLine];
+
+  const COLS = ['P1 — Beginning of Op', 'P2 — First 10hr', 'P3 — At 20hr', 'P4 — End of Op'];
+  const PERIOD_LABELS = ['Beginning of Operation', 'First 10 Hours', 'At 20 Hours', 'End of Operation'];
+
+  // Build period headers summary
+  const periodHeaderRows = state.periods.map((p, i) => `
+    <th style="width:120px;padding:6px;vertical-align:top;background:#f0f4ff;">
+      <div style="font-weight:800;font-size:10px;text-transform:uppercase;margin-bottom:4px;">${PERIOD_LABELS[i]}</div>
+      <div style="font-size:9px;color:#555;line-height:1.6;">
+        <b>Time:</b> ${p.time || '______'}<br>
+        <b>Date:</b> ${p.date || '______'}<br>
+        <b>Initials:</b> ${p.initials || '______'}<br>
+        <b>Dev Code:</b> ${p.devCode || '——'}<br>
+        <b>Corr Code:</b> ${p.corrCode || '——'}
+      </div>
+    </th>
+  `).join('');
+
+  // Build equipment rows
+  let equipRows = '';
+  const equip = line.equipment;
+  equip.forEach((item, idx) => {
+    if (item.startsWith('—')) {
+      equipRows += `<tr style="background:#e8efff;">
+        <td colspan="5" style="padding:4px 8px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#3366cc;">
+          ▸ ${item.replace(/—/g, '').trim()}
+        </td>
+      </tr>`;
+      return;
+    }
+    const key = `eq_${idx}`;
+    const eq = formData[key] || {};
+    const statuses = eq.statuses || {};
+
+    const getStatus = (p) => {
+      const s = statuses[p];
+      if (!s) return '<span style="color:#ccc;font-size:9px;">—</span>';
+      let color = '#000', bg = '#fff';
+      if (s === 'ACC') { color = '#008040'; bg = '#e6f9f0'; }
+      if (s === 'N/O') { color = '#7a5800'; bg = '#fff3cc'; }
+      if (s === 'N/C') { color = '#c00000'; bg = '#ffe0e0'; }
+      return `<span style="background:${bg};color:${color};padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700;display:inline-block;">${s}</span>`;
+    };
+
+    const rowBg = idx % 2 === 0 ? '#fff' : '#fafbff';
+    equipRows += `<tr style="background:${rowBg};">
+      <td style="padding:5px 8px;font-size:10px;border-right:1px solid #e0e4f0;">${item}</td>
+      <td style="text-align:center;padding:5px 6px;border-right:1px solid #e0e4f0;">${getStatus(1)}</td>
+      <td style="text-align:center;padding:5px 6px;border-right:1px solid #e0e4f0;">${getStatus(2)}</td>
+      <td style="text-align:center;padding:5px 6px;border-right:1px solid #e0e4f0;">${getStatus(3)}</td>
+      <td style="text-align:center;padding:5px 6px;">${getStatus(4)}</td>
+    </tr>`;
+  });
+
+  // Tools statement
+  equipRows += `<tr style="background:#fffbf0;">
+    <td colspan="5" style="padding:5px 8px;font-size:9px;font-style:italic;color:#7a5800;border-top:1px solid #e0d090;">
+      ⚠ Loose tools must be removed and stored in the dedicated tool box PRIOR to production start
+    </td>
+  </tr>`;
+
+  // Scale rows
+  const scaleRows = ['Reference Weight', 'Actual Weight (lbs)', 'Inspector Initial / Name'].map((label, ri) => {
+    const cells = [1,2,3,4].map(p => {
+      if (ri === 0) return `<td style="text-align:center;border-right:1px solid #e0e4f0;font-weight:700;font-size:10px;">50 LBS</td>`;
+      if (ri === 1) return `<td style="text-align:center;border-right:1px solid #e0e4f0;font-size:10px;">${state.scale[p-1]?.actualWeight || '______'}</td>`;
+      return `<td style="text-align:center;border-right:1px solid #e0e4f0;font-size:10px;">${state.scale[p-1]?.name || '______'}</td>`;
+    }).join('');
+    return `<tr style="background:${ri%2===0?'#fff':'#fafbff'};">
+      <td style="padding:5px 8px;font-size:10px;border-right:1px solid #e0e4f0;">${label}</td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  // Safety rows
+  const getYN = (q, p) => {
+    const v = safetyData[q]?.[p];
+    if (!v) return '<span style="color:#ccc;font-size:9px;">—</span>';
+    const color = v === 'YES' ? '#008040' : '#c00000';
+    const bg = v === 'YES' ? '#e6f9f0' : '#ffe0e0';
+    return `<span style="background:${bg};color:${color};padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;">${v}</span>`;
+  };
+
+  const safetyRows = [
+    ['Are employees using required PPE?', 'ppe'],
+    ['Are designated guards in proper working condition?', 'guards']
+  ].map(([label, q], ri) => `
+    <tr style="background:${ri%2===0?'#fff':'#fafbff'};">
+      <td style="padding:5px 8px;font-size:10px;border-right:1px solid #e0e4f0;">${label}</td>
+      <td style="text-align:center;border-right:1px solid #e0e4f0;">${getYN(q,1)}</td>
+      <td style="text-align:center;border-right:1px solid #e0e4f0;">${getYN(q,2)}</td>
+      <td style="text-align:center;border-right:1px solid #e0e4f0;">${getYN(q,3)}</td>
+      <td style="text-align:center;">${getYN(q,4)}</td>
+    </tr>
+  `).join('');
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>${line.formNum} Pre/Post Inspection — ${state.date || 'No Date'}</title>
+<style>
+  @page { size: letter landscape; margin: 0.5in; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: #111; background: #fff; margin: 0; }
+  * { box-sizing: border-box; }
+  h1 { font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+  h2 { font-size: 11px; font-weight: 700; margin: 0 0 2px; }
+  table { width: 100%; border-collapse: collapse; border: 1px solid #c0c8e0; }
+  th, td { border: 1px solid #c0c8e0; }
+  .section-title { background: #2244aa; color: #fff; padding: 4px 10px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 12px; }
+  .no-print { display: none !important; }
+</style>
+</head>
+<body>
+  <!-- HEADER -->
+  <table style="margin-bottom:10px;border:none;">
+    <tr>
+      <td style="width:60%;border:none;vertical-align:top;">
+        <h1>${line.formNum} — Pre &amp; Post Operational Equipment Inspection</h1>
+        <div style="font-size:9px;color:#555;margin-top:3px;">
+          Seviroli / Fresia Foods &nbsp;|&nbsp; Date Issued: 01/06/26 &nbsp;|&nbsp;
+          Supersedes: 01-05-25, 05/28/24, 01/02/24, 09/21/23, 8/02/22, 8/16/21, 3/29/21, 1/6/20, 11/6/19
+        </div>
+        <div style="font-size:9px;color:#aa2200;margin-top:4px;font-style:italic;">
+          * Temporary repairs (C-clamps, string, wire, tape) are NOT permitted. If found, report to Supervisor immediately. For cookers, verify alarm is operational.
+        </div>
+      </td>
+      <td style="border:none;text-align:right;vertical-align:top;">
+        <div style="display:inline-block;text-align:left;background:#f0f4ff;padding:8px 12px;border-radius:6px;border:1px solid #c0c8e0;font-size:10px;line-height:1.8;">
+          <b>Line:</b> ${line.label}<br>
+          <b>Production Date:</b> ${state.date || '______________________'}<br>
+          <b>Shift:</b> ${state.shift || '____________________'}<br>
+          <b>Supervisor:</b> ${state.supervisor || '________________'}<br>
+          <b>Reviewed By:</b> ${state.reviewedBy || '________________'}<br>
+          <b>Preventive Action (4):</b> ${state.preventive || '________________'}
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- PERIODS LEGEND -->
+  <div class="section-title">Inspection Period Details</div>
+  <table style="margin-bottom:10px;">
+    <thead>
+      <tr>
+        <th style="width:200px;padding:6px;text-align:left;background:#eef2ff;font-size:10px;">Field</th>
+        ${periodHeaderRows}
+      </tr>
+    </thead>
+  </table>
+
+  <!-- LEGEND ROW -->
+  <div style="font-size:9px;color:#333;margin-bottom:6px;padding:4px 0;">
+    <b>Mark columns:</b> &nbsp;
+    <span style="background:#e6f9f0;color:#008040;padding:1px 6px;border-radius:3px;font-weight:700;">ACC</span> = Acceptable &nbsp;
+    <span style="background:#fff3cc;color:#7a5800;padding:1px 6px;border-radius:3px;font-weight:700;">N/O</span> = Not Operational &nbsp;
+    <span style="background:#ffe0e0;color:#c00000;padding:1px 6px;border-radius:3px;font-weight:700;">N/C</span> = Non-Conformance &nbsp;|&nbsp;
+    <b>Sections 1 &amp; 2:</b> Line Lead &nbsp;|&nbsp; <b>Sections 3 &amp; 4:</b> Plant Manager / Designee
+  </div>
+
+  <!-- EQUIPMENT TABLE -->
+  <div class="section-title">Equipment Inspection</div>
+  <table>
+    <thead>
+      <tr style="background:#2244aa;color:#fff;">
+        <th style="padding:5px 8px;text-align:left;width:200px;font-size:9px;">Equipment / Component</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P1 — Beginning</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P2 — 10 Hours</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P3 — 20 Hours</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P4 — End of Op</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${equipRows}
+    </tbody>
+  </table>
+
+  <!-- SCALE TABLE -->
+  <div class="section-title" style="margin-top:10px;">Buggy Floor Scale Verification — Meat Room (50 LBS)</div>
+  <table>
+    <thead>
+      <tr style="background:#2244aa;color:#fff;">
+        <th style="padding:5px 8px;text-align:left;width:200px;font-size:9px;">Check</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P1</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P2</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P3</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P4</th>
+      </tr>
+    </thead>
+    <tbody>${scaleRows}</tbody>
+  </table>
+
+  <!-- SAFETY TABLE -->
+  <div class="section-title" style="margin-top:10px;">Safety Compliance</div>
+  <table>
+    <thead>
+      <tr style="background:#2244aa;color:#fff;">
+        <th style="padding:5px 8px;text-align:left;width:200px;font-size:9px;">Question</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P1</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P2</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P3</th>
+        <th style="width:110px;padding:5px;font-size:9px;">P4</th>
+      </tr>
+    </thead>
+    <tbody>${safetyRows}</tbody>
+  </table>
+
+  <!-- REFERENCE CODES -->
+  <table style="margin-top:12px;font-size:9px;border-color:#c0c8e0;">
+    <thead>
+      <tr style="background:#eef2ff;">
+        <th style="padding:4px 8px;text-align:left;" colspan="3">Reference Codes</th>
+      </tr>
+      <tr style="background:#f5f7ff;">
+        <th style="padding:4px 8px;text-align:left;width:33%;">Deviation Codes (2)</th>
+        <th style="padding:4px 8px;text-align:left;width:33%;">Corrective Action Codes (3)</th>
+        <th style="padding:4px 8px;text-align:left;width:33%;">Preventive Action Code (4)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding:6px 8px;vertical-align:top;line-height:1.8;">
+          <b>H</b> — Hairline crack, no missing piece<br>
+          <b>MPN</b> — Missing piece during production, no product involved<br>
+          <b>MPP</b> — Missing piece during production, product involved<br>
+          <b>MS</b> — Missing piece during sanitation<br>
+          <b>PM</b> — Pre-marked established missing piece
+        </td>
+        <td style="padding:6px 8px;vertical-align:top;line-height:1.8;">
+          <b>A</b> — QA supervisor &amp; maintenance inspected — no FM risk<br>
+          <b>B</b> — Replace broken parts<br>
+          <b>C</b> — Work order placed to maintenance<br>
+          <b>D</b> — Equipment taken out of production<br>
+          <b>E</b> — Product on hold + SEV 109<br>
+          <b>F</b> — Disassemble and inspect screen for blockage
+        </td>
+        <td style="padding:6px 8px;vertical-align:top;line-height:1.8;">
+          <b>CAR</b> — Corrective Action Report opened by Production Manager &amp; Supervisor when product is involved
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- FOOTER -->
+  <table style="margin-top:12px;border:none;">
+    <tr>
+      <td style="border:none;width:33%;font-size:9px;">
+        <b>Sections 1 &amp; 2 — Line Lead:</b><br>
+        <div style="margin-top:8px;border-bottom:1px solid #999;width:200px;height:20px;"></div>
+      </td>
+      <td style="border:none;width:33%;font-size:9px;">
+        <b>Sections 3 &amp; 4 — Plant Manager / Designee:</b><br>
+        <div style="margin-top:8px;border-bottom:1px solid #999;width:200px;height:20px;"></div>
+      </td>
+      <td style="border:none;width:33%;font-size:9px;text-align:right;color:#777;">
+        Printed: ${new Date().toLocaleString()}<br>
+        ${line.label} &nbsp;|&nbsp; Form ${line.formNum}
+      </td>
+    </tr>
+  </table>
+
+  <script>setTimeout(() => window.print(), 400);<\/script>
+</body>
+</html>`;
+
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+}
+
+function showError(msg) {
+  const el = document.getElementById('save-status');
+  if (el) {
+    el.textContent = '⚠ ' + msg;
+    el.style.background = 'var(--red-dim)';
+    el.style.color = 'var(--red)';
+    el.className = 'visible';
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  loadFromStorage();
+
+  // Auto-save on page unload
+  window.addEventListener('beforeunload', (e) => {
+    if (isDirty) saveToStorage();
+  });
+});
+</script>
+</body>
+</html>
